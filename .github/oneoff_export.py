@@ -17,12 +17,8 @@ from Crypto.Cipher import AES, PKCS1_OAEP
 from Crypto.Hash import SHA256
 from Crypto.PublicKey import RSA
 
-COURSE_TITLE_KEYWORDS = (
-    "属性数据分析",
-    "统计计算",
-    "高等概率论",
-    "强化学习",
-)
+# Current 2026-2027 fall-semester course IDs, matched to the existing Drive folders.
+COURSE_IDS = {"37581", "40183", "39303", "40356"}
 
 
 def export(db_path, public_path, output_path):
@@ -38,7 +34,7 @@ def export(db_path, public_path, output_path):
         ]
         selected_courses = [
             course for course in all_courses
-            if any(keyword in (course.get("title") or "") for keyword in COURSE_TITLE_KEYWORDS)
+            if str(course.get("course_id")) in COURSE_IDS
         ]
         if not selected_courses:
             raise RuntimeError("None of the four target courses matched the database.")
@@ -64,7 +60,7 @@ def export(db_path, public_path, output_path):
 
     manifest = {
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "course_title_keywords": list(COURSE_TITLE_KEYWORDS),
+        "course_ids": sorted(COURSE_IDS),
         "course_count": len(selected_courses),
         "lecture_count": len(lectures),
         "transcript_count": sum(bool(row.get("transcript")) for row in lectures),
